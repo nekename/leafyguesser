@@ -16,7 +16,7 @@
 		name: string;
 		actual: Position;
 		guess: Position | undefined;
-		otherPlayers: { name: string; colour: string; position: Position }[];
+		otherPlayers: { name: string; colour: string; position: Position | undefined }[];
 		points: { [name: string]: number };
 	} = $props();
 

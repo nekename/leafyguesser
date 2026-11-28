@@ -4,6 +4,7 @@
 	import Panorama from "#lib/components/Panorama.svelte";
 	import ResultsView from "#lib/components/ResultsView.svelte";
 	import Setup from "#lib/components/Setup.svelte";
+	import Timer from "#lib/components/Timer.svelte";
 
 	import { importLibraries, librariesImported } from "#lib/googlemaps.ts";
 	import { chooseLocation } from "#lib/location.ts";
@@ -23,6 +24,7 @@
 		move = $state(true),
 		pan = $state(true),
 		zoom = $state(true),
+		timer = $state(30),
 		mapProvider = $state<"google" | "mapbox">("mapbox");
 
 	let position = $state<Position | null>(null);
@@ -35,7 +37,7 @@
 	let displayMode = $state<"setup" | "play" | "results">("setup");
 	let guess = $state<Position | undefined>(undefined);
 	let confirmed = $state(false);
-	let otherPlayers = $state<{ name: string; colour: string; position: Position }[]>([]);
+	let otherPlayers = $state<{ name: string; colour: string; position: Position | undefined }[]>([]);
 	let points = $state<{ [name: string]: number }>({});
 
 	let peer: Peer | null = $state(null);
@@ -49,7 +51,7 @@
 				position: data.payload
 			});
 			points[player] ??= 0;
-			points[player] += getPoints(data.payload, position);
+			points[player] += getPoints(data.payload ?? null, position);
 			if (confirmed && connections.length == otherPlayers.length) displayMode = "results";
 		}
 	}
@@ -60,6 +62,7 @@
 			move = data.payload.move;
 			pan = data.payload.pan;
 			zoom = data.payload.zoom;
+			timer = data.payload.timer;
 			mapProvider = data.payload.mapProvider;
 		} else if (data.type == "stage") {
 			if (data.payload.value == "setup" || data.payload.value == "play") {
@@ -118,6 +121,7 @@
 						move,
 						pan,
 						zoom,
+						timer,
 						mapProvider
 					}
 				} as PlayerboundData);
@@ -196,11 +200,11 @@
 				joinState = { state: "idle" };
 				gameCode = undefined;
 			}
-		} else if (displayMode == "play" && guess) {
+		} else if (displayMode == "play") {
 			confirmed = true;
 			if (hosting) {
 				points["Host"] ??= 0;
-				points["Host"] += getPoints(guess, position);
+				points["Host"] += getPoints(guess ?? null, position);
 				if (connections.length == otherPlayers.length) displayMode = "results";
 			} else if (hosting == false) {
 				connections[0].send({ type: "guess", payload: guess } as HostboundData);
@@ -244,10 +248,10 @@
 				: null}
 		buttonDisabled={displayMode == "setup"
 			? hosting
-				? !gameCode || gameCode.toString().length > 6
+				? !gameCode || !Number.isFinite(timer) || timer < 5
 				: hosting == false
 					? joinState.state == "idle"
-						? !gameCode
+						? !gameCode || gameCode.toString().length > 6
 						: joinState.state == "joining" || joinState.state == "joined"
 					: true
 			: displayMode == "play"
@@ -293,7 +297,17 @@
 			bind:move
 			bind:pan
 			bind:zoom
+			bind:timer
 			bind:mapProvider
+		/>
+	{/if}
+
+	{#if displayMode == "play"}
+		<Timer
+			duration={timer}
+			expire={() => {
+				if (!confirmed) confirm();
+			}}
 		/>
 	{/if}
 </div>

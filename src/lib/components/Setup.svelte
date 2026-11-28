@@ -9,6 +9,7 @@
 		move = $bindable(true),
 		pan = $bindable(true),
 		zoom = $bindable(true),
+		timer = $bindable(30),
 		mapProvider = $bindable("mapbox")
 	}: {
 		hosting: boolean | undefined;
@@ -18,6 +19,7 @@
 		move: boolean;
 		pan: boolean;
 		zoom: boolean;
+		timer: number;
 		mapProvider: string;
 	} = $props();
 
@@ -91,6 +93,18 @@
 				<td class="px-2 py-1">Zoom</td>
 				<td class="float-right px-2 py-1">
 					<input type="checkbox" bind:checked={zoom} disabled={!pan} class:cursor-pointer={pan} />
+				</td>
+			</tr>
+			<tr>
+				<td class="px-2 py-1">Timer</td>
+				<td class="float-right px-2 py-1">
+					<input
+						type="number"
+						bind:value={timer}
+						class="w-12 [appearance:textfield] rounded-md border border-green-100 px-2 text-center font-semibold outline-hidden [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+						onwheel={(event) => event.preventDefault()}
+					/>
+					s
 				</td>
 			</tr>
 			<tr>

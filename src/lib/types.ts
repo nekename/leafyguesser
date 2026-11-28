@@ -4,7 +4,13 @@ export type PlayerboundData =
 	| { type: "error"; payload: { message: string } }
 	| {
 			type: "settings";
-			payload: { move: boolean; pan: boolean; zoom: boolean; mapProvider: "google" | "mapbox" };
+			payload: {
+				move: boolean;
+				pan: boolean;
+				zoom: boolean;
+				timer: number;
+				mapProvider: "google" | "mapbox";
+			};
 	  }
 	| {
 			type: "stage";

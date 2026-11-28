@@ -20,7 +20,7 @@
 		buttonDisabled: boolean;
 		actual: Position;
 		guess?: Position;
-		otherPlayers: { colour: string; position: Position }[];
+		otherPlayers: { colour: string; position: Position | undefined }[];
 		confirm: () => void;
 	} = $props();
 
@@ -46,7 +46,9 @@
 	$effect(() => {
 		if (displayMode == "setup" || displayMode == "results") {
 			for (const otherPlayer of otherPlayers) {
-				putMarker(otherPlayer.position, "otherPlayer", otherPlayer.colour);
+				if (otherPlayer.position) {
+					putMarker(otherPlayer.position, "otherPlayer", otherPlayer.colour);
+				}
 			}
 			if (actual) putMarker(actual, "actual", "hsl(0, 100%, 63%)");
 		} else {
