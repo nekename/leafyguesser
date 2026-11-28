@@ -1,7 +1,7 @@
 import regionData from "./regions.json";
 
 type Box = [south: number, west: number, north: number, east: number];
-type Region = { code: string; weight: number; boxes: Box[] };
+type Region = { code: string; weight: number; boxes: Box[]; cities: [lat: number, lng: number][] };
 
 const regions = regionData as Region[];
 
@@ -18,8 +18,17 @@ function pickWeighted<T>(items: T[], weight: (item: T) => number): T {
 	return items[items.length - 1];
 }
 
-function randomPoint(): google.maps.LatLngLiteral {
-	const region = pickWeighted(regions, (r) => r.weight);
+function randomPoint(region: Region): google.maps.LatLngLiteral {
+	if (Math.random() < 0.45) {
+		const [lat, lng] = region.cities[Math.floor(Math.random() * region.cities.length)];
+		const distance = Math.sqrt(Math.random()) * 24;
+		const bearing = uniform(0, 2 * Math.PI);
+		return {
+			lat: lat + (distance * Math.cos(bearing)) / 111.32,
+			lng: lng + (distance * Math.sin(bearing)) / (111.32 * Math.cos(toRad(lat)))
+		};
+	}
+
 	const [south, west, north, east] = pickWeighted(
 		region.boxes,
 		([s, w, n, e]) => (Math.sin(toRad(n)) - Math.sin(toRad(s))) * (e - w)
@@ -32,11 +41,12 @@ function randomPoint(): google.maps.LatLngLiteral {
 }
 
 async function tryPoint(
-	service: google.maps.StreetViewService
+	service: google.maps.StreetViewService,
+	region: Region
 ): Promise<{ lat: number; lng: number } | null> {
 	try {
 		const { data } = await service.getPanorama({
-			location: randomPoint(),
+			location: randomPoint(region),
 			radius: 500,
 			source: google.maps.StreetViewSource.OUTDOOR,
 			preference: google.maps.StreetViewPreference.NEAREST
@@ -60,9 +70,13 @@ export async function chooseLocation(): Promise<{ lat: number; lng: number }> {
 	const service = new google.maps.StreetViewService();
 
 	for (let round = 0; round < 25; round++) {
-		const results = await Promise.all(Array.from({ length: 4 }, () => tryPoint(service)));
-		const hit = results.find((r) => r !== null);
-		if (hit) return hit;
+		const region = pickWeighted(regions, (r) => r.weight);
+
+		for (let attempt = 0; attempt < 4; attempt++) {
+			const results = await Promise.all(Array.from({ length: 4 }, () => tryPoint(service, region)));
+			const hit = results.find((r) => r !== null);
+			if (hit) return hit;
+		}
 	}
 
 	throw new Error("No official Street View location found");
