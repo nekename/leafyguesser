@@ -253,7 +253,7 @@
 								: joinState.state == "error"
 									? "Go back"
 									: null
-					: null
+					: "Create or join a game to play"
 			: displayMode == "play"
 				? !confirmed
 					? "Guess"
