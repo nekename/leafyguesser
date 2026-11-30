@@ -10,6 +10,7 @@
 		pan = $bindable(true),
 		zoom = $bindable(true),
 		timer = $bindable(30),
+		rounds = $bindable(5),
 		mapProvider = $bindable("mapbox")
 	}: {
 		hosting: boolean | undefined;
@@ -20,6 +21,7 @@
 		pan: boolean;
 		zoom: boolean;
 		timer: number;
+		rounds: number;
 		mapProvider: string;
 	} = $props();
 
@@ -105,6 +107,17 @@
 						onwheel={(event) => event.preventDefault()}
 					/>
 					s
+				</td>
+			</tr>
+			<tr>
+				<td class="px-2 py-1">Rounds</td>
+				<td class="float-right px-2 py-1">
+					<input
+						type="number"
+						bind:value={rounds}
+						class="w-12 [appearance:textfield] rounded-md border border-green-100 px-2 text-center font-semibold outline-hidden [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+						onwheel={(event) => event.preventDefault()}
+					/>
 				</td>
 			</tr>
 			<tr>

@@ -25,6 +25,7 @@
 		pan = $state(true),
 		zoom = $state(true),
 		timer = $state(30),
+		rounds = $state(5),
 		mapProvider = $state<"google" | "mapbox">("mapbox");
 
 	let position = $state<Position | null>(null);
@@ -39,6 +40,7 @@
 	let confirmed = $state(false);
 	let otherPlayers = $state<{ name: string; colour: string; position: Position | undefined }[]>([]);
 	let points = $state<{ [name: string]: number }>({});
+	let round = $state(0);
 
 	let peer: Peer | null = $state(null);
 	let connections: DataConnection[] = $state([]);
@@ -63,10 +65,12 @@
 			pan = data.payload.pan;
 			zoom = data.payload.zoom;
 			timer = data.payload.timer;
+			rounds = data.payload.rounds;
 			mapProvider = data.payload.mapProvider;
 		} else if (data.type == "stage") {
 			if (data.payload.value == "setup" || data.payload.value == "play") {
 				position = data.payload.position;
+				if (data.payload.value == "play") round = data.payload.round;
 				guess = undefined;
 				confirmed = false;
 			} else if (data.payload.value == "results") {
@@ -122,6 +126,7 @@
 						pan,
 						zoom,
 						timer,
+						rounds,
 						mapProvider
 					}
 				} as PlayerboundData);
@@ -135,7 +140,8 @@
 					type: "stage",
 					payload: {
 						value: displayMode,
-						position: position
+						position,
+						round
 					}
 				} as PlayerboundData);
 			}
@@ -212,7 +218,14 @@
 		}
 	}
 	function proceed() {
-		displayMode = "play";
+		round++;
+		if (round > rounds) {
+			round = 0;
+			points = {};
+			displayMode = "setup";
+		} else {
+			displayMode = "play";
+		}
 		guess = undefined;
 		confirmed = false;
 		otherPlayers = [];
@@ -298,6 +311,7 @@
 			bind:pan
 			bind:zoom
 			bind:timer
+			bind:rounds
 			bind:mapProvider
 		/>
 	{/if}
@@ -309,5 +323,6 @@
 				if (!confirmed) confirm();
 			}}
 		/>
+		<span class="text-center text-sm">Round {round} of {rounds}</span>
 	{/if}
 </div>

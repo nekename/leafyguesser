@@ -44,7 +44,10 @@
 	}
 
 	$effect(() => {
-		if (displayMode == "setup" || displayMode == "results") {
+		if (displayMode == "setup") {
+			resetMap();
+			if (actual) putMarker(actual, "actual", "hsl(0, 100%, 63%)");
+		} else if (displayMode == "results") {
 			for (const otherPlayer of otherPlayers) {
 				if (otherPlayer.position) {
 					putMarker(otherPlayer.position, "otherPlayer", otherPlayer.colour);

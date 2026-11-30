@@ -9,6 +9,7 @@ export type PlayerboundData =
 				pan: boolean;
 				zoom: boolean;
 				timer: number;
+				rounds: number;
 				mapProvider: "google" | "mapbox";
 			};
 	  }
@@ -22,6 +23,7 @@ export type PlayerboundData =
 				| {
 						value: "play";
 						position: Position;
+						round: number;
 				  }
 				| {
 						value: "results";
